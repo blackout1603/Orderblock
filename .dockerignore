@@ -1,0 +1,7 @@
+node_modules
+data/*
+!data/sample-fixture.js
+docs
+test
+.env
+.git

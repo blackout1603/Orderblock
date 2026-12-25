@@ -59,9 +59,12 @@ function createDashboardServer(appController) {
 
   const server = http.createServer(app);
 
-  // Reject DNS-rebinding requests whose Host header is not localhost:<port> or 127.0.0.1:<port>
+  // Reject DNS-rebinding requests unless ALLOW_ALL_HOSTS=true
   app.use((req, res, next) => {
     const boundPort = server.address()?.port;
+    if (process.env.ALLOW_ALL_HOSTS === 'true') {
+      return next();
+    }
     if (!isAllowedLocalHost(req.headers.host, boundPort)) {
       return res.status(403).json({ error: 'Forbidden: invalid Host header' });
     }

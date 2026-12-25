@@ -1631,7 +1631,7 @@ class TredyeFlowService {
 
     await new Promise((resolve, reject) => {
       server.once('error', reject);
-      server.listen(this.port, '127.0.0.1', resolve);
+      server.listen(this.port, resolve);
     });
 
     console.log(`🚀 Tredye Flow Alerts running at ${this.dashboardUrl}`);
