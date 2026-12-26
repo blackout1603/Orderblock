@@ -1,6 +1,7 @@
 'use strict';
 const path = require('path');
 const fs = require('fs');
+const { getMarketStatus } = require('../src/market/hours.js');
 
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '';
 const TELEGRAM_CHAT_ID   = process.env.TELEGRAM_CHAT_ID   || '';
@@ -47,6 +48,13 @@ function isAfterOpenWindow() {
   const now = istNow();
   return (now.getUTCHours() * 60 + now.getUTCMinutes()) >= 9 * 60 + 20;
 }
+
+function isTradingDayNow() {
+  try {
+    return getMarketStatus(new Date()).isTradingDay;
+  } catch { return false; }
+}
+
 function shouldSendOpening() {
   const state = loadJSON(STATE_FILE, { openedToday: false, date: '' });
   const dateStr = istDate();
@@ -54,7 +62,7 @@ function shouldSendOpening() {
   const now = istNow();
   const hh = now.getUTCHours();
   const mm = now.getUTCMinutes();
-  return state.openedToday === false && hh === 9 && mm >= 20 && mm < 23;
+  return state.openedToday === false && hh === 9 && mm >= 20 && mm < 23 && isTradingDayNow();
 }
 function markOpeningSent() {
   const state = loadJSON(STATE_FILE, { openedToday: false, date: '' });
@@ -134,6 +142,7 @@ function buildChangeMessage(changedKeys, allTop) {
 
   setInterval(async () => {
     try {
+      if (!isTradingDayNow()) { return; }
       const allTop = {};
       for (const sort of SORTS) allTop[sort] = await fetchTop3(sort);
 
